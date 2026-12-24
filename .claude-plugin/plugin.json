@@ -1,0 +1,33 @@
+{
+  "name": "embroidery-file-viewer",
+  "version": "1.0.0",
+  "description": "Machine embroidery file viewer and converter: open PES, DST, JEF, EXP, VP3, HUS and XXX designs without embroidery software, convert DST to PES and more, check size, stitches, thread colors and hoop fit, print a worksheet, and catalog a whole folder. Tested Python scripts, no upload.",
+  "author": {
+    "name": "Lorch Labs LLC",
+    "url": "https://lorchlabs.com"
+  },
+  "homepage": "https://lorchlabs.com/skills/embroidery-file-viewer",
+  "repository": "https://github.com/LorchZachery/embroidery-file-viewer",
+  "license": "MIT",
+  "keywords": [
+    "embroidery file viewer",
+    "pes file viewer",
+    "pes file converter",
+    "dst file viewer",
+    "dst to pes",
+    "pes to dst",
+    "convert dst to pes",
+    "embroidery file converter",
+    "open pes file",
+    "jef file converter",
+    "vp3 file",
+    "exp to pes",
+    "embroidery file organizer",
+    "machine embroidery",
+    "does it fit 4x4 hoop",
+    "emb file viewer",
+    "embroidery file viewer for windows 10",
+    "embroidery file viewer for mac",
+    "convert dst to pes online free"
+  ]
+}

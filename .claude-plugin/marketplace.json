@@ -1,0 +1,18 @@
+{
+  "name": "embroidery-file-viewer",
+  "owner": {
+    "name": "Lorch Labs LLC",
+    "url": "https://lorchlabs.com"
+  },
+  "metadata": {
+    "description": "Embroidery file viewer skill: open PES, DST, JEF, EXP, VP3 and more without embroidery software, convert between machine formats, print worksheets and catalog designs."
+  },
+  "plugins": [
+    {
+      "name": "embroidery-file-viewer",
+      "source": "./",
+      "version": "1.0.0",
+      "description": "Open, check, print and convert machine embroidery designs with tested scripts: DST to PES, JEF, EXP, VP3 and XXX, thread lists, hoop fit, an offline stitch player and a picture catalog of a folder."
+    }
+  ]
+}

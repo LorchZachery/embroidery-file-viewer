@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>@TITLE@</title>
+<style>
+:root{--bg:#fff;--ink:#23262b;--soft:#626973;--line:#dfe2e6;--act:#1f6feb}
+@media (prefers-color-scheme:dark){:root{--bg:#17191d;--ink:#e8eaed;--soft:#9ba3ad;--line:#30343b;--act:#6ea8fe}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif}
+header{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 20px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+h1{font-size:19px;margin:0 12px 0 0}
+input,select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 10px}
+input[type=search]{flex:1 1 200px}label{color:var(--soft);display:flex;gap:6px;align-items:center}
+:focus-visible{outline:2px solid var(--act);outline-offset:1px}#n{color:var(--soft);margin-left:auto}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:22px 18px;padding:20px}
+figure{margin:0;min-width:0}
+.pic{position:relative;aspect-ratio:1;display:grid;place-items:center;border:1px solid var(--line);border-radius:6px;overflow:hidden;color:var(--soft)}
+img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+figcaption{padding-top:6px}figcaption b{display:block;overflow-wrap:anywhere}figcaption span{display:block;color:var(--soft);font-size:13px;overflow-wrap:anywhere}
+.dots{display:flex;flex-wrap:wrap;gap:3px;margin:4px 0}.dots i{width:14px;height:14px;border-radius:3px;border:1px solid var(--line)}
+#bad{padding:0 20px 30px;color:var(--soft)}
+@media print{header{position:static}header>:not(h1){display:none}main{grid-template-columns:repeat(4,1fr)}figure{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header><h1 id="title"></h1>
+<input type="search" id="q" placeholder="Search names and folders" aria-label="Search">
+<label>Fits <select id="hoop"><option value="">any hoop</option></select></label>
+<label>Format <select id="type"><option value="">all</option></select></label>
+<label>Colors <select id="colors"><option value="">any</option><option value="1">1</option><option value="3">up to 3</option><option value="6">up to 6</option></select></label>
+<label>Sort <select id="sort"><option value="file">name</option><option value="stitches">stitches</option><option value="area">size</option></select></label>
+<label><input type="checkbox" id="once"> Hide look-alikes</label><span id="n" role="status"></span></header>
+<main id="list"></main><div id="bad"></div>
+<script id="data" type="application/json">@DATA@</script>
+<script>
+"use strict";
+const D=JSON.parse(document.getElementById("data").textContent),$=i=>document.getElementById(i);
+const el=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e};
+$("title").textContent=D.title;
+D.hoops.forEach((h,i)=>{const o=el("option",h[0]);o.value=i;$("hoop").append(o)});
+for(const t of[...new Set(D.rows.map(r=>r.type))].sort())$("type").append(el("option",t));
+for(const r of D.rows){r.area=(r.w||0)*(r.h||0);r.text=(r.file+" "+r.title).toLowerCase();
+ const f=r.el=el("figure"),p=el("div",r.image?null:"no picture","pic");
+ if(r.image){const i=el("img");i.src=r.image;i.alt="";i.loading="lazy";p.append(i)}
+ const c=el("figcaption"),cut=r.file.replace(/\\/g,"/").split("/"),name=cut.pop();c.append(el("b",name));
+ if(cut.length)c.append(el("span",cut.join("/")));
+ c.append(el("span",(r.w?Math.round(r.w)+" x "+Math.round(r.h)+" mm ("+(r.w/25.4).toFixed(1)+" x "+(r.h/25.4).toFixed(1)+" in)":"size not known")));
+ c.append(el("span",(r.stitches!=null?r.stitches.toLocaleString()+" stitches, ":"")+(r.colors!=null?r.colors+(r.colors===1?" color":" colors"):"")+(r.time?", about "+r.time:"")));
+ if(r.threads.length){const d=el("div",null,"dots");for(const t of r.threads.slice(0,30)){const i=el("i");i.style.background=t;d.append(i)}c.append(d)}
+ if(r.same)c.append(el("span","Looks like "+r.same));f.append(p,c)}
+function draw(){const q=$("q").value.trim().toLowerCase(),h=D.hoops[$("hoop").value],t=$("type").value,m=+$("colors").value,s=$("sort").value;
+ const L=D.rows.filter(r=>(!q||r.text.includes(q))&&(!t||r.type===t)&&(!m||r.colors!=null&&r.colors<=m)&&!($("once").checked&&r.same)
+  &&(!h||r.w&&(r.w<=h[1]&&r.h<=h[2]||r.h<=h[1]&&r.w<=h[2])));
+ L.sort((a,b)=>s==="file"?a.file.localeCompare(b.file,undefined,{numeric:true}):(a[s]||0)-(b[s]||0));
+ $("list").replaceChildren(...L.map(r=>r.el));$("n").textContent=L.length+" of "+D.rows.length+" designs"}
+if(D.bad.length){$("bad").append(el("p","Not readable:"));const u=el("ul");for(const b of D.bad)u.append(el("li",b.file+": "+b.error));$("bad").append(u)}
+for(const i of["q","hoop","type","colors","sort","once"])$(i).oninput=draw;draw();
+</script>
+</body>
+</html>
