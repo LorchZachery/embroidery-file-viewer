@@ -182,7 +182,8 @@ def main(argv=None):
             if r["status"] == "failed":
                 print("- **%s**: not converted, %s" % (r["file"], "; ".join(r["notes"])))
                 continue
-            print("- **%s**: %s" % (r["file"], "%s mm, %s stitches, %s colors" % (r["size_mm"], format(r["stitches"], ","), r["colors"])
+            print("- **%s**: %s" % (r["file"], "%s mm, %s stitches, %s color%s" % (
+                r["size_mm"], format(r["stitches"], ","), r["colors"], "" if r["colors"] == 1 else "s")
                                     if r["status"] == "ok" else "only its preview picture could be saved"))
             print("  - made: %s" % ", ".join(r["written"]))
             for n in r["notes"]:
